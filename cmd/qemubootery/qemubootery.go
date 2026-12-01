@@ -104,6 +104,7 @@ func testboot(w io.Writer) error {
 
 	qemu := exec.CommandContext(ctx, "qemu-system-x86_64",
 		"-nographic",
+		"-m", "1024", // increase the default of 128 MB (insufficient)
 		"-boot", "order=d",
 		"-drive", "file="+f.Name()+",format=raw",
 		"-net", "nic,macaddr=b8:27:eb:12:34:56",
