@@ -229,7 +229,7 @@ func (b *bakery) init() error {
 	}
 	serialBaudRateInt, ok := knownSerialBaudRates[b.SerialBaudRate]
 	if !ok {
-		return fmt.Errorf("unknown serial baud rate %q", b.SerialBaudRate)
+		return fmt.Errorf("unknown serial baud rate %v", b.SerialBaudRate)
 	}
 
 	log.Printf("[%s] opening %d 8N1 serial port %s", b.Name, b.SerialBaudRate, b.SerialPort)
