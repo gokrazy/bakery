@@ -28,6 +28,11 @@ var (
 		{"00:1e:06:", "WIBRAIN/Odroid"},
 		{"a0:ce:c8:", "CE LINK Limited"}, // USB-to-ethernet adapter on the Pi Zero 2 W
 	}
+
+	placeholderMacs = map[string]string{
+		"b8:27:eb:74:f2:6c": "brcmfmac43455 NVRAM default (Pi 3B+, 4, 5)",
+		"00:90:4c:c5:12:38": "brcmfmac43430/43436 NVRAM default (Pi 3B, Zero W, Zero 2 W)",
+	}
 )
 
 func testMacAddress(disableMacAddressKnownPrefixCheck bool) error {
@@ -191,6 +196,21 @@ func testEncryptedWifi() error {
 	return testWifi("gokrazy-cinet-psk", "ur7ieSeinu")
 }
 
+func testNoPlaceholderMACs() error {
+	ifaces, err := net.Interfaces()
+	if err != nil {
+		return err
+	}
+	for _, iface := range ifaces {
+		mac := iface.HardwareAddr.String()
+		if src, ok := placeholderMacs[mac]; ok {
+			return fmt.Errorf("placeholder MAC address found (%s, from %s) instead of a device-specific (boot/firmware bug)", mac, src)
+		}
+	}
+
+	return nil
+}
+
 func main() {
 	gokrazy.WaitForClock()
 
@@ -230,6 +250,10 @@ func main() {
 		if err := testEncryptedWifi(); err != nil {
 			result = fmt.Sprintf("FAILURE: testEncryptedWifi: %v\n", err)
 		}
+	}
+
+	if err := testNoPlaceholderMACs(); err != nil {
+		result = fmt.Sprintf("FAILURE: testNoPlaceholderMACs: %v\n", err)
 	}
 
 	log.Print(result)
